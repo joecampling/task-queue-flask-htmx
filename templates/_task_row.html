@@ -1,0 +1,29 @@
+<div class="task-row" id="task-{{task.id}}">
+  <div class="main">
+    <strong>{{task.title}}</strong> <small>[{{task.status.value}}]</small>
+    <div class="meta">
+      Tags: {{task.tags}} | Context: {{task.context}} | Est: {{task.estimate_minutes}}m | Src: {{task.interruption_source}}
+    </div>
+    <div class="scores">
+      Urgency: {{task.urgency}} Importance: {{task.importance}} Deferrals: {{task.deferral_count}}
+    </div>
+  </div>
+  <div class="actions">
+    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+      <input type="hidden" name="action" value="complete" />
+      <button>✅</button>
+    </form>
+    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+      <input type="hidden" name="action" value="defer" />
+      <button>🕒</button>
+    </form>
+    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+      <input type="hidden" name="action" value="escalate" />
+      <button>🔥</button>
+    </form>
+    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+      <input type="hidden" name="action" value="activate" />
+      <button>▶️</button>
+    </form>
+  </div>
+</div>

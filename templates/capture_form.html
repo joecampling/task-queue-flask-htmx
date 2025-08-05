@@ -1,0 +1,18 @@
+<form id="capture-form" hx-post="/capture" hx-target="#queue" hx-swap="beforebegin" class="capture-form">
+  <input name="title" placeholder="Quick capture..." required />
+  <input name="tags" placeholder="tags (comma)" size="10" />
+  <input name="context" placeholder="context" size="10" />
+  <input name="estimate" placeholder="mins" size="4" />
+  <input name="source" placeholder="source" size="10" />
+  <select name="urgency">
+    {% for i in range(1,6) %}
+      <option value="{{i}}">U{{i}}</option>
+    {% endfor %}
+  </select>
+  <select name="importance">
+    {% for i in range(1,6) %}
+      <option value="{{i}}">I{{i}}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Capture</button>
+</form>
