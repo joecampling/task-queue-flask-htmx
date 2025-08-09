@@ -32,4 +32,28 @@
       <button class="delete-btn">❌</button>
     </form>
   </div>
+  <td class="priority-controls">
+    <div class="urgency">
+      U: {{ task.urgency }}
+      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+              hx-vals='{"field": "urgency", "direction": "increase"}'
+              hx-target="#queue"
+              class="adjust-btn">▲</button>
+      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+              hx-vals='{"field": "urgency", "direction": "decrease"}'
+              hx-target="#queue"
+              class="adjust-btn">▼</button>
+    </div>
+    <div class="importance">
+      I: {{ task.importance }}
+      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+              hx-vals='{"field": "importance", "direction": "increase"}'
+              hx-target="#queue"
+              class="adjust-btn">▲</button>
+      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+              hx-vals='{"field": "importance", "direction": "decrease"}'
+              hx-target="#queue"
+              class="adjust-btn">▼</button>
+    </div>
+  </td>
 </div>

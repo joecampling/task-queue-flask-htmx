@@ -162,5 +162,25 @@ def delete_task(task_id):
     # tasks.sort(key=lambda t: t.priority_score(), reverse=True)
     return redirect(url_for('queue'))
 
+@app.route('/task/<int:task_id>/adjust', methods=['POST'])
+def adjust_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    field = request.form.get('field')
+    direction = request.form.get('direction')
+    
+    if field in ['urgency', 'importance']:
+        current_value = getattr(task, field)
+        if direction == 'increase':
+            new_value = min(5, current_value + 1)
+        else:  # decrease
+            new_value = max(1, current_value - 1)
+        setattr(task, field, new_value)
+        task.last_updated = datetime.now()
+        db.session.commit()
+    
+    tasks = Task.query.filter(Task.status != Status.done).all()
+    tasks.sort(key=lambda t: t.priority_score(), reverse=True)
+    return render_template('_task_queue.html', tasks=tasks)
+
 if __name__ == '__main__':
     app.run(debug=True)
