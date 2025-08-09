@@ -37,8 +37,8 @@ class Task(db.Model):
     urgency = db.Column(db.Integer, default=1)      # 1-5
     importance = db.Column(db.Integer, default=1)   # 1-5
     deferral_count = db.Column(db.Integer, default=0)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    last_updated = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    last_updated = db.Column(db.DateTime, default=datetime.now)
     deferred_until = db.Column(db.DateTime, nullable=True)
 
     def priority_score(self):
@@ -47,7 +47,7 @@ class Task(db.Model):
         score += IMPORTANCE_WEIGHT * self.importance
         # deferral penalty: each deferral reduces priority unless enough time passed
         if self.status == Status.deferred and self.deferred_until:
-            now = datetime.utcnow()
+            now = datetime.now()
             if self.deferred_until > now:
                 score -= DEFERRAL_PENALTY * self.deferral_count
         return score
@@ -123,7 +123,7 @@ def update_task(task_id):
             task.deferral_count += 1
         except ValueError:
             pass
-    task.last_updated = datetime.utcnow()
+    task.last_updated = datetime.now()
     db.session.commit()
     return render_template('_task_row.html', task=task)
 
@@ -137,13 +137,13 @@ def action_task(task_id):
         # simple 1h defer example
         task.status = Status.deferred
         task.deferral_count += 1
-        task.deferred_until = datetime.utcnow() + timedelta(hours=1)
+        task.deferred_until = datetime.now() + timedelta(hours=1)
     elif action == 'escalate':
         task.importance = min(5, task.importance +1)
     elif action == 'activate':
         task.status = Status.active
         task.deferred_until = None
-    task.last_updated = datetime.utcnow()
+    task.last_updated = datetime.now()
     db.session.commit()
     # return index which will handle the sorting
     # tasks = Task.query.filter(Task.status != Status.done).all()
