@@ -66,6 +66,13 @@ def index():
     tasks.sort(key=lambda t: t.priority_score(), reverse=True)
     return render_template('index.html', tasks=tasks)
 
+@app.route('/queue')
+def queue():
+    tasks = Task.query.filter(Task.status != Status.done).all()
+    # compute dynamic ordering
+    tasks.sort(key=lambda t: t.priority_score(), reverse=True)
+    return render_template('_task_queue.html', tasks=tasks)
+
 @app.route('/capture', methods=['POST'])
 def capture():
     data = request.form
@@ -85,12 +92,13 @@ def capture():
     )
     db.session.add(task)
     db.session.commit()
-    if 'HX-Request' in request.headers:
+    if False: #'HX-Request' in request.headers:
+        print("HTMX request detected, returning task row")
         # return updated queue row
         tasks = Task.query.filter(Task.status != Status.done).all()
         tasks.sort(key=lambda t: t.priority_score(), reverse=True)
         return render_template('_task_row.html', task=task)
-    return redirect(url_for('index'))
+    return redirect(url_for('queue'))
 
 @app.route('/task/<int:task_id>/update', methods=['POST'])
 def update_task(task_id):
@@ -137,8 +145,22 @@ def action_task(task_id):
         task.deferred_until = None
     task.last_updated = datetime.utcnow()
     db.session.commit()
-    # return updated row
-    return render_template('_task_row.html', task=task)
+    # return index which will handle the sorting
+    # tasks = Task.query.filter(Task.status != Status.done).all()
+    # compute dynamic ordering
+    # tasks.sort(key=lambda t: t.priority_score(), reverse=True)
+    return redirect(url_for('queue'))
+
+@app.route('/task/<int:task_id>/delete', methods=['POST'])
+def delete_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    db.session.delete(task)
+    db.session.commit()
+    
+    # Return updated queue
+    # tasks = Task.query.filter(Task.status != Status.done).all()
+    # tasks.sort(key=lambda t: t.priority_score(), reverse=True)
+    return redirect(url_for('queue'))
 
 if __name__ == '__main__':
     app.run(debug=True)

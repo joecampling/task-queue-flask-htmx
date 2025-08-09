@@ -17,13 +17,19 @@
       <input type="hidden" name="action" value="defer" />
       <button>🕒</button>
     </form>
-    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+    <form hx-post="/task/{{task.id}}/action" hx-target="#queue" hx-swap="innerHTML" style="display:inline">
       <input type="hidden" name="action" value="escalate" />
       <button>🔥</button>
     </form>
     <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
       <input type="hidden" name="action" value="activate" />
       <button>▶️</button>
+    </form>
+    <form hx-post="/task/{{task.id}}/delete"
+          hx-target="#queue"
+          hx-swap="innerHTML"
+          hx-confirm="Are you sure you want to delete this task?" style="display:inline">
+      <button class="delete-btn">❌</button>
     </form>
   </div>
 </div>

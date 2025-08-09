@@ -1,0 +1,7 @@
+<div id="queue">
+    {% for task in tasks %}
+      {% include '_task_row.html' %}
+    {% else %}
+      <div>No active tasks. Capture something!</div>
+    {% endfor %}
+</div>
