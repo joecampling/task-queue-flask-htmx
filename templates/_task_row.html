@@ -1,4 +1,4 @@
-<div class="task-row" id="task-{{task.id}}">
+<div class="task-row {{task.css_class}}" id="task-{{task.id}}">
   <div class="main">
     <strong>{{task.title}}</strong> <small>[{{task.status.value}}]</small>
     <div class="meta">
@@ -35,24 +35,26 @@
   <td class="priority-controls">
     <div class="urgency">
       U: {{ task.urgency }}
-      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+      <button onclick="toggleClass('#task-{{task.id}}')" hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
               hx-vals='{"field": "urgency", "direction": "increase"}'
-              hx-target="#queue"
-              class="adjust-btn">▲</button>
-      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+              hx-target="#queue" hx-swap="innerHTML swap:1s" htmx-indicator="#task-{{task.id}}"
+              class="adjust-btn">
+              ▲
+        </button>
+      <button onclick="toggleClass('#task-{{task.id}}')" hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
               hx-vals='{"field": "urgency", "direction": "decrease"}'
-              hx-target="#queue"
+              hx-target="#queue" hx-swap="innerHTML swap:1s" htmx-indicator="#task-{{task.id}}"
               class="adjust-btn">▼</button>
     </div>
     <div class="importance">
       I: {{ task.importance }}
-      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+      <button onclick="toggleClass('#task-{{task.id}}')" hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
               hx-vals='{"field": "importance", "direction": "increase"}'
-              hx-target="#queue"
+              hx-target="#queue" hx-swap="innerHTML swap:1s" htmx-indicator="#task-{{task.id}}"
               class="adjust-btn">▲</button>
-      <button hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
+      <button onclick="toggleClass('#task-{{task.id}}')" hx-post="{{ url_for('adjust_task', task_id=task.id) }}"
               hx-vals='{"field": "importance", "direction": "decrease"}'
-              hx-target="#queue"
+              hx-target="#queue" hx-swap="innerHTML swap:1s" htmx-indicator="#task-{{task.id}}"
               class="adjust-btn">▼</button>
     </div>
   </td>

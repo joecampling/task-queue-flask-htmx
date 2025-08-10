@@ -7,7 +7,7 @@ import enum
 
 # Create Flask app first
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tasks.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tasks2.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Create db instance
@@ -40,6 +40,7 @@ class Task(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.now)
     last_updated = db.Column(db.DateTime, default=datetime.now)
     deferred_until = db.Column(db.DateTime, nullable=True)
+    css_class = db.Column(db.String(64), default='normal')
 
     def priority_score(self):
         score = 0.0
@@ -51,6 +52,9 @@ class Task(db.Model):
             if self.deferred_until > now:
                 score -= DEFERRAL_PENALTY * self.deferral_count
         return score
+    
+class ActiveTask(db.Model):
+    active_task_id = db.Column(db.Integer, primary_key=True, nullable=True)
 
 def init_db():
     with app.app_context():
@@ -61,6 +65,10 @@ init_db()
 
 @app.route('/')
 def index():
+    # Ensure there's always an active task record
+    if not ActiveTask.query.first():
+        db.session.add(ActiveTask(active_task_id=None))
+        db.session.commit()
     tasks = Task.query.filter(Task.status != Status.done).all()
     # compute dynamic ordering
     tasks.sort(key=lambda t: t.priority_score(), reverse=True)
@@ -164,6 +172,7 @@ def delete_task(task_id):
 
 @app.route('/task/<int:task_id>/adjust', methods=['POST'])
 def adjust_task(task_id):
+    change_active_task(task_id)
     task = Task.query.get_or_404(task_id)
     field = request.form.get('field')
     direction = request.form.get('direction')
@@ -181,6 +190,28 @@ def adjust_task(task_id):
     tasks = Task.query.filter(Task.status != Status.done).all()
     tasks.sort(key=lambda t: t.priority_score(), reverse=True)
     return render_template('_task_queue.html', tasks=tasks)
+
+def set_active_task(task_id):
+    task = Task.query.get(task_id)
+    if task is not None:
+        setattr(task, 'css_class', 'highlighted')
+        db.session.commit()
+
+def change_active_task(task_id):
+    # get the current active task ID
+    active_task = ActiveTask.query.first()
+    highlighted_task_id = getattr(active_task, 'active_task_id')
+    if highlighted_task_id is not None:
+        # Reset the previous active task's CSS class
+        previous_task = Task.query.get(highlighted_task_id)
+        if previous_task is not None:
+            setattr(previous_task, 'css_class', 'normal')
+    # change the current active task ID
+    setattr(active_task, 'active_task_id', task_id)
+    db.session.commit()
+    # highlight the new active task
+    set_active_task(task_id)
+    
 
 if __name__ == '__main__':
     app.run(debug=True)
