@@ -100,40 +100,8 @@ def capture():
     )
     db.session.add(task)
     db.session.commit()
-    if False: #'HX-Request' in request.headers:
-        print("HTMX request detected, returning task row")
-        # return updated queue row
-        tasks = Task.query.filter(Task.status != Status.done).all()
-        tasks.sort(key=lambda t: t.priority_score(), reverse=True)
-        return render_template('_task_row.html', task=task)
-    return redirect(url_for('queue'))
 
-@app.route('/task/<int:task_id>/update', methods=['POST'])
-def update_task(task_id):
-    task = Task.query.get_or_404(task_id)
-    data = request.form
-    # simple field updates
-    for field in ['title','description','tags','context','interruption_source']:
-        if field in data:
-            setattr(task, field, data.get(field))
-    if 'estimate' in data:
-        task.estimate_minutes = int(data.get('estimate') or 0)
-    if 'urgency' in data:
-        task.urgency = int(data.get('urgency') or 1)
-    if 'importance' in data:
-        task.importance = int(data.get('importance') or 1)
-    if 'status' in data:
-        task.status = Status(data.get('status'))
-    if data.get('defer_until'):
-        try:
-            task.deferred_until = datetime.fromisoformat(data.get('defer_until'))
-            task.status = Status.deferred
-            task.deferral_count += 1
-        except ValueError:
-            pass
-    task.last_updated = datetime.now()
-    db.session.commit()
-    return render_template('_task_row.html', task=task)
+    return redirect(url_for('queue'))
 
 @app.route('/task/<int:task_id>/action', methods=['POST'])
 def action_task(task_id):
@@ -153,10 +121,7 @@ def action_task(task_id):
         task.deferred_until = None
     task.last_updated = datetime.now()
     db.session.commit()
-    # return index which will handle the sorting
-    # tasks = Task.query.filter(Task.status != Status.done).all()
-    # compute dynamic ordering
-    # tasks.sort(key=lambda t: t.priority_score(), reverse=True)
+
     return redirect(url_for('queue'))
 
 @app.route('/task/<int:task_id>/delete', methods=['POST'])
@@ -165,9 +130,6 @@ def delete_task(task_id):
     db.session.delete(task)
     db.session.commit()
     
-    # Return updated queue
-    # tasks = Task.query.filter(Task.status != Status.done).all()
-    # tasks.sort(key=lambda t: t.priority_score(), reverse=True)
     return redirect(url_for('queue'))
 
 @app.route('/task/<int:task_id>/adjust', methods=['POST'])
@@ -187,9 +149,7 @@ def adjust_task(task_id):
         task.last_updated = datetime.now()
         db.session.commit()
     
-    tasks = Task.query.filter(Task.status != Status.done).all()
-    tasks.sort(key=lambda t: t.priority_score(), reverse=True)
-    return render_template('_task_queue.html', tasks=tasks)
+    return redirect(url_for('queue'))
 
 def set_active_task(task_id):
     task = Task.query.get(task_id)

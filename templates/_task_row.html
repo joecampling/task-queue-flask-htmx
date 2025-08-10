@@ -9,11 +9,11 @@
     </div>
   </div>
   <div class="actions">
-    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+    <form hx-post="/task/{{task.id}}/action" hx-target="#queue" hx-swap="innerHTML" style="display:inline">
       <input type="hidden" name="action" value="complete" />
       <button>✅</button>
     </form>
-    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+    <form hx-post="/task/{{task.id}}/action" hx-target="#queue" hx-swap="innerHTML" style="display:inline">
       <input type="hidden" name="action" value="defer" />
       <button>🕒</button>
     </form>
@@ -21,7 +21,7 @@
       <input type="hidden" name="action" value="escalate" />
       <button>🔥</button>
     </form>
-    <form hx-post="/task/{{task.id}}/action" hx-target="#task-{{task.id}}" hx-swap="outerHTML" style="display:inline">
+    <form hx-post="/task/{{task.id}}/action" hx-target="#queue" hx-swap="innerHTML" style="display:inline">
       <input type="hidden" name="action" value="activate" />
       <button>▶️</button>
     </form>
